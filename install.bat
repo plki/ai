@@ -1,163 +1,115 @@
 @echo off
 chcp 65001 >nul
-title aiyidai - One-click Setup
-cd /d "%~dp0"
+title AI Desktop Assistant - 一键安装
 setlocal enabledelayedexpansion
 
+echo ==============================================
+echo   智能桌面助手 AI Desktop Assistant - 安装
+echo ==============================================
 echo.
-echo ================================================
-echo   AI Desktop Assistant - One-click Setup
-echo ================================================
-echo.
 
-:: ========================
-:: 1. Check Python
-:: ========================
-echo [1/4] Checking Python environment...
-python --version >nul 2>&1
+:: ---------- 1. Node.js ----------
+echo [1/4] 检查 Node.js ...
+where node >nul 2>&1
 if errorlevel 1 (
-    echo   [FAIL] Python not found!
-    echo.
-    echo   Please install Python 3.8+ from:
-    echo   https://www.python.org/downloads/
-    echo.
-    echo   Remember to check "Add Python to PATH"
-    echo.
-    pause
-    exit /b 1
-)
-for /f "delims=" %%v in ('python --version 2^>^&1') do set "PY_VER=%%v"
-echo   [OK] %PY_VER%
-
-:: ========================
-:: 2. Install Python packages
-:: ========================
-echo [2/4] Installing Python packages...
-pip install -r requirements.txt -q
-if errorlevel 1 (
-    echo   [FAIL] Package installation failed
-    pause
-    exit /b 1
-)
-echo   [OK] Packages installed
-
-:: ========================
-:: 3. Check / Install Ollama
-:: ========================
-echo [3/4] Checking Ollama...
-ollama --version >nul 2>&1
-if errorlevel 1 (
-    echo   [..] Ollama not found, downloading installer...
-    echo   Please wait (approx 200MB)...
-    
-    curl -L -o "%TEMP%\OllamaSetup.exe" https://ollama.com/download/OllamaSetup.exe --progress-bar
-    
-    if errorlevel 1 (
-        echo   [FAIL] Download failed, please install manually from https://ollama.com/download
-        pause
-        exit /b 1
-    )
-    
-    echo   [..] Installing silently...
-    "%TEMP%\OllamaSetup.exe" /S
-    if errorlevel 1 (
-        echo   [WARN] Installation may have been interrupted, please check manually
-    )
-    
-    timeout /t 3 /nobreak >nul
-    
-    ollama --version >nul 2>&1
-    if errorlevel 1 (
-        echo   [FAIL] Installation failed, please install manually
-        pause
-        exit /b 1
-    )
-    echo   [OK] Ollama installed
-) else (
-    for /f "delims=" %%v in ('ollama --version') do set "OL_VER=%%v"
-    echo   [OK] Ollama !OL_VER!
-)
-
-:: Ensure Ollama is running
-echo   [..] Starting Ollama service...
-tasklist /nh /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
-if errorlevel 1 (
-    start /min "" "%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
-    set "WAIT=0"
-    :wait_ollama_install
-    timeout /t 2 /nobreak >nul
-    set /a WAIT+=2
-    if !WAIT! geq 20 (
-        echo   [WARN] Ollama startup timeout
-        goto :check_models
-    )
-    curl -s http://127.0.0.1:11434/api/tags >nul 2>&1
-    if errorlevel 1 goto wait_ollama_install
-)
-echo   [OK] Ollama service ready
-
-:: ========================
-:: 4. Check and download model
-:: ========================
-:check_models
-echo [4/4] Checking AI models...
-curl -s http://127.0.0.1:11434/api/tags > "%TEMP%\ollama_models.json" 2>nul
-if errorlevel 1 (
-    echo   [WARN] Cannot connect to Ollama, please download models later
-    goto :finish
-)
-
-findstr "models" "%TEMP%\ollama_models.json" >nul 2>&1
-if errorlevel 1 (
-    echo   [WARN] No models available!
-    echo.
-    echo   Please choose a model to download (qwen2.5 recommended for Chinese support):
-    echo.
-    echo     [1] qwen2.5:0.5b   (397MB) - Lightweight Chinese model
-    echo     [2] qwen2.5:1.5b   (1.1GB) - Recommended, best Chinese quality
-    echo     [3] tinyllama      (637MB) - General English model
-    echo     [0] Skip, download later
-    echo.
-    set /p "MODEL_CHOICE=Enter number [0-3]: "
-    
-    if "!MODEL_CHOICE!"=="1" set "PULL_MODEL=qwen2.5:0.5b"
-    if "!MODEL_CHOICE!"=="2" set "PULL_MODEL=qwen2.5:1.5b"
-    if "!MODEL_CHOICE!"=="3" set "PULL_MODEL=tinyllama"
-    if "!MODEL_CHOICE!"=="0" set "PULL_MODEL="
-    
-    if defined PULL_MODEL (
-        echo.
-        echo   [..] Downloading !PULL_MODEL! (may take a while on first run)...
-        ollama pull !PULL_MODEL!
-        echo   [OK] !PULL_MODEL! downloaded
+    echo   [..] 未找到 Node.js，尝试用 winget 自动安装...
+    where winget >nul 2>&1
+    if not errorlevel 1 (
+        winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+        if errorlevel 1 (
+            echo   [FAIL] winget 安装失败，请手动安装后重试：
+            echo          https://nodejs.org/
+            pause
+            exit /b 1
+        )
+        set "PATH=%PATH%;%ProgramFiles%\nodejs"
     ) else (
-        echo   [/] Skipping model download, run ollama pull ^<model_name^> later
+        echo   [FAIL] 未检测到 winget，请手动安装 Node.js 18+：
+        echo          https://nodejs.org/
+        start https://nodejs.org/
+        pause
+        exit /b 1
     )
+)
+for /f "delims=" %%v in ('node -v') do set "NODE_VER=%%v"
+echo   [OK] Node.js %NODE_VER%
+
+:: ---------- 2. 定位源码目录 ----------
+echo [2/4] 准备源码 ...
+set "APP_DIR=%~dp0"
+if exist "%APP_DIR%package.json" if exist "%APP_DIR%server" if exist "%APP_DIR%web" (
+    echo   [OK] 使用当前目录: %APP_DIR%
 ) else (
-    echo   [OK] Models already available
+    set "APP_DIR=%USERPROFILE%\ai-desktop-assistant"
+    set "ZIP=%TEMP%\ai-desktop-assistant.zip"
+    echo   [..] 下载最新源码到 %APP_DIR% ...
+    powershell -NoProfile -Command "try { Invoke-WebRequest -Uri 'https://github.com/plki/ai/archive/refs/heads/main.zip' -OutFile '%ZIP%' } catch { exit 1 }"
+    if errorlevel 1 (
+        echo   [FAIL] 下载失败，请检查网络后重试
+        pause
+        exit /b 1
+    )
+    set "EXTRACT=%TEMP%\ada-extract"
+    if exist "%EXTRACT%" rmdir /s /q "%EXTRACT%"
+    powershell -NoProfile -Command "Expand-Archive -Path '%ZIP%' -DestinationPath '%EXTRACT%' -Force"
+    if errorlevel 1 (
+        echo   [FAIL] 解压失败
+        pause
+        exit /b 1
+    )
+    del "%ZIP%"
+    if exist "%APP_DIR%" ren "%APP_DIR%" "ai-desktop-assistant.bak-%RANDOM%"
+    move "%EXTRACT%\ai-main" "%APP_DIR%" >nul
+    if errorlevel 1 (
+        echo   [FAIL] 安装包结构异常（未找到 ai-main 目录）
+        pause
+        exit /b 1
+    )
+    rmdir /s /q "%EXTRACT%"
+    echo   [OK] 源码已下载到 %APP_DIR%
+)
+cd /d "%APP_DIR%"
+
+:: ---------- 3. 安装依赖并构建 ----------
+echo [3/4] 安装依赖并构建（首次较慢）...
+if exist package-lock.json (
+    call npm ci --no-audit --no-fund
+) else (
+    call npm install --no-audit --no-fund
+)
+if errorlevel 1 (
+    echo   [FAIL] 依赖安装失败
+    pause
+    exit /b 1
+)
+call npm run build
+if errorlevel 1 (
+    echo   [FAIL] 构建失败
+    pause
+    exit /b 1
+)
+echo   [OK] 构建完成
+
+:: ---------- 4. 桌面快捷方式 ----------
+echo [4/4] 创建桌面快捷方式 ...
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%USERPROFILE%\Desktop\智能桌面助手.lnk');$s.TargetPath='%APP_DIR%launcher.bat';$s.WorkingDirectory='%APP_DIR%';$s.Save()" 2>nul
+if exist "%USERPROFILE%\Desktop\智能桌面助手.lnk" (
+    echo   [OK] 已创建桌面快捷方式「智能桌面助手」
+) else (
+    echo   [提示] 未能创建桌面快捷方式，可直接双击 launcher.bat 启动
 )
 
-del "%TEMP%\ollama_models.json" 2>nul
-
-:: ========================
-:: Complete
-:: ========================
-:finish
 echo.
-echo ================================================
-echo   Setup Complete!
-echo ================================================
+echo ==============================================
+echo   安装完成！
 echo.
-echo   How to start:
-echo     Double-click launcher.bat  or  run python main.py
+echo   启动方式：
+echo     1) 双击桌面「智能桌面助手」快捷方式
+echo     2) 或双击 %APP_DIR%launcher.bat
 echo.
-echo   Common commands:
-echo     help             Show help
-echo     chat             Enter AI chat mode
-echo     chat ask <text>  Quick question
-echo     chat models      List available models
-echo     model search     Search download models
-echo     file list        List files
-echo.
+echo   启动后浏览器会自动打开 http://localhost:7860
+echo   启用 AI 对话：安装 Ollama 并执行 ollama pull qwen2.5:1.5b
+echo   或在网页「设置」填入云端 API 的 Base URL / Key / 模型
+echo ==============================================
 pause
 endlocal
