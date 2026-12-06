@@ -25,6 +25,18 @@
 
 ## 下载与安装
 
+### 一键安装程序（推荐）
+
+从 [Releases](https://github.com/plki/ai/releases/latest) 下载对应平台的安装脚本：
+
+- **Windows**：下载 [install.bat](https://github.com/plki/ai/releases/latest/download/install.bat)，双击运行
+- **macOS / Linux**：下载 [install.sh](https://github.com/plki/ai/releases/latest/download/install.sh)，然后执行 `bash install.sh`
+
+脚本会自动安装依赖、构建前端并创建桌面快捷方式。完整 SHA256 校验见 [SHA256SUMS.txt](https://github.com/plki/ai/releases/latest/download/SHA256SUMS.txt)。
+
+<details>
+<summary>或从源码安装</summary>
+
 ### Windows
 
 下载仓库后双击 **`install.bat`** 一键安装：自动检测/安装 Node.js 18+ → 安装依赖 → 构建前端 → 创建桌面快捷方式。或：
@@ -52,6 +64,8 @@ npm run build
 npm start
 # 打开 http://localhost:7860
 ```
+
+</details>
 
 ### 一键启动
 
