@@ -1,66 +1,56 @@
 @echo off
 chcp 65001 >nul
-title Smart Desktop Assistant
+title 智能桌面助手
 cd /d "%~dp0"
 setlocal enabledelayedexpansion
 
-echo.
 echo ========================================
-echo   Smart Desktop Assistant - Starting...
+echo   智能桌面助手 启动中...
 echo ========================================
-echo.
 
-set "WE_STARTED_OLLAMA=0"
+set "PORT=7860"
+for /f "delims=" %%v in ('node -p "try{require('./config/config.json').web.port}catch(e){7860}" 2^>nul') do set "PORT=%%v"
 
-:: Check if Ollama is already running
-tasklist /nh /fi "imagename eq ollama.exe" 2>nul | find /i "ollama.exe" >nul
-if errorlevel 1 (
-    echo   [..] Ollama not running, starting...
-    start /min "" "%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
-
-    :: Wait for Ollama API to be ready (max 30 seconds)
-    echo   [..] Waiting for Ollama...
-    set "WAIT_SECONDS=0"
-    :wait_ollama
-    timeout /t 2 /nobreak >nul 2>&1
-    set /a WAIT_SECONDS+=2
-    if !WAIT_SECONDS! geq 30 (
-        echo   [!!] Ollama startup timeout, please run ollama serve manually
-        pause
-        exit /b 1
+:: 检查 Ollama（可选，仅本地模型需要）
+set "STARTED_OLLAMA=0"
+where ollama >nul 2>&1
+if not errorlevel 1 (
+    curl -s --max-time 2 http://127.0.0.1:11434/api/tags >nul 2>&1
+    if errorlevel 1 (
+        echo [..] 启动 Ollama ...
+        start /min "" ollama serve
+        set "STARTED_OLLAMA=1"
+        set "WAITED=0"
+        :wait_ollama
+        timeout /t 2 /nobreak >nul
+        set /a WAITED+=2
+        curl -s --max-time 2 http://127.0.0.1:11434/api/tags >nul 2>&1
+        if errorlevel 1 (
+            if !WAITED! lss 30 goto wait_ollama
+            echo [警告] Ollama 启动超时，本地模型可能不可用
+        )
+    ) else (
+        echo [OK] Ollama 已在运行
     )
-    curl -s http://127.0.0.1:11434/api/tags >nul 2>&1
-    if errorlevel 1 goto wait_ollama
-    echo   [OK] Ollama started
-    set "WE_STARTED_OLLAMA=1"
 ) else (
-    echo   [OK] Ollama is already running
+    echo [..] 未检测到 Ollama（可选，仅本地模型需要）
 )
 
-echo.
-echo   [..] Launching AI Assistant...
-echo.
-python main.py
+:: 3 秒后自动打开浏览器
+start "" cmd /c "timeout /t 3 /nobreak >nul & start http://127.0.0.1:%PORT%"
+
+echo [..] 启动服务 http://127.0.0.1:%PORT%  ^(按 Ctrl+C 停止^)
+call npm start
 set "EXIT_CODE=%errorlevel%"
 
-:: Always kill llama-server.exe to free GPU/CPU memory
-echo.
-echo   [..] Freeing model memory...
-taskkill /f /im llama-server.exe >nul 2>&1
-echo   [OK] Model memory freed
-
-:: Only stop Ollama if we started it
-if "%WE_STARTED_OLLAMA%"=="1" (
-    echo.
-    echo   [..] Stopping Ollama...
+if "%STARTED_OLLAMA%"=="1" (
     taskkill /f /im ollama.exe >nul 2>&1
-    echo   [OK] Ollama stopped
+    echo [OK] 已停止由本启动器启动的 Ollama
 )
 
-if "%EXIT_CODE%" neq "0" (
+if %EXIT_CODE% neq 0 (
     echo.
-    echo [ERROR] Program exited abnormally (code: %EXIT_CODE%)
+    echo [错误] 程序异常退出（代码 %EXIT_CODE%）
     pause
 )
-
 endlocal
