@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-06
+
+### Changed
+
+- **全量重写为 TypeScript**：Express + React（Vite）单体应用，单进程单端口（7860）同时提供 API 与网页界面，移除 Python 依赖；旧版 Python 实现保留于仓库历史中。
+- **网页界面**：全新深色主题，移动端适配（抽屉式导航、对话抽屉、响应式卡片），10 个功能页。
+- **版本统一**：`package.json`、`config/config.json`、`pyproject.toml` 统一为 2.0.0。
+
+### Added
+
+- **插件系统**：`plugins/*.mjs` 扩展 AI 工具，工具名自动加 `<插件id>_` 前缀；支持启用/停用持久化、热重载、工具测试台；`ctx` 提供 `root/dataDir/fetch/log`。
+- **内置工具扩展至 30+**：文件移动/复制/删除（移入 `项目/.trash/`）/替换/内容搜索（file_grep）、hash_text、base64、uuid_generate、json_format、url_parse 等。
+- **插件确认机制**：`confirm: true` 的插件工具与破坏性内置工具始终要求用户确认。
+- 配置：`web.access_token` 访问口令保护 `/api/*`。
+
+### Fixed
+
+- 访问口令保存/回显、SSE 客户端断开后的会话清理、确认超时自动拒绝（5 分钟）。
+- 中转站上游 API Key 不再回显明文；`setUpstream` 见掩码时保留原值。
+- 保存配置时 `"******"` 掩码不再覆盖真实 `access_token`。
+- AI 单轮工具调用上限 5 轮后优雅停止并提示。
+
 ## [0.8.0] - 2026-09-05
 
 ### Added
