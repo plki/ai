@@ -23,6 +23,19 @@
 
 > **v2.0.0**：全量重写为 TypeScript（Express + React），单进程单端口（7860）同时提供 API 与网页界面，移除 Python 依赖。旧版 Python 实现见 git 历史。
 
+## 界面预览
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/preview_desktop.png" alt="桌面端界面" width="100%"></td>
+    <td width="50%"><img src="assets/preview_mobile.png" alt="移动端界面" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>桌面端 · 深色主题</sub></td>
+    <td align="center"><sub>移动端 · 响应式适配</sub></td>
+  </tr>
+</table>
+
 ## 功能特性
 
 - **AI 对话（双引擎）** — 本地 Ollama + 任意 OpenAI 兼容云端 API（DeepSeek / 通义 / Moonshot / OpenAI 等）
