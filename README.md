@@ -6,6 +6,17 @@
 
 🌐 [官方网站](https://desktopassistant.ccwu.cc)
 
+<p align="center">
+  <img src="https://img.shields.io/badge/version-v2.0.0-blue?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license">
+  <img src="https://img.shields.io/badge/TypeScript-100%25-blue?style=flat-square&logo=typescript" alt="typescript">
+  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react" alt="react">
+  <img src="https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express" alt="express">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square" alt="platform">
+  <img src="https://img.shields.io/github/stars/plki/ai?style=flat-square" alt="stars">
+  <img src="https://img.shields.io/github/downloads/plki/ai/total?style=flat-square" alt="downloads">
+</p>
+
 </div>
 
 一个 AI 驱动的桌面助手，Web 界面，支持本地 Ollama 与任意 OpenAI 兼容云端 API。AI 会先思考并给出执行计划，经你确认后才会动手操作。
