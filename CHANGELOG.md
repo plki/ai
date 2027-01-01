@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2027-01-01
+
+### Fixed
+
+- **提交署名清理**：重写历史，移除第三方工具（MonkeyCode-AI）的 co-author 署名，统一为项目维护者。
+- **README 图片渲染**：界面预览区改用居中 `<img>` 写法，修复 GitHub 上 `<table>` 嵌套渲染错乱问题。
+
+### Changed
+
+- **版本统一**：`package.json`、`config/config.json`、`pyproject.toml` 统一为 2.0.1。
+
 ## [2.0.0] - 2026-12-06
 
 ### Changed
