@@ -25,16 +25,14 @@
 
 ## 界面预览
 
-<table>
-  <tr>
-    <td width="50%"><img src="assets/preview_desktop.png" alt="桌面端界面" width="100%"></td>
-    <td width="50%"><img src="assets/preview_mobile.png" alt="移动端界面" width="100%"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>桌面端 · 深色主题</sub></td>
-    <td align="center"><sub>移动端 · 响应式适配</sub></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/preview_desktop.png" alt="桌面端界面" width="800">
+  <br><sub>桌面端 · 深色主题</sub>
+</p>
+<p align="center">
+  <img src="assets/preview_mobile.png" alt="移动端界面" width="320">
+  <br><sub>移动端 · 响应式适配</sub>
+</p>
 
 ## 功能特性
 
