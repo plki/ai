@@ -1,174 +1,96 @@
 <div align="center">
 
-# 智能桌面助手 (AI Desktop Assistant)
+<img src="assets/logo.png" alt="智能桌面助手" width="96" height="96" />
 
-🌐 [官方网站](https://desktopassistant.ccwu.cc)
+# 智能桌面助手 · 插件开发
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-v2.0.0-blue?style=flat-square" alt="version">
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="license">
-  <img src="https://img.shields.io/badge/TypeScript-100%25-blue?style=flat-square&logo=typescript" alt="typescript">
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react" alt="react">
-  <img src="https://img.shields.io/badge/Express-4-000000?style=flat-square&logo=express" alt="express">
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey?style=flat-square" alt="platform">
-  <img src="https://img.shields.io/github/stars/plki/ai?style=flat-square" alt="stars">
-  <img src="https://img.shields.io/github/downloads/plki/ai/total?style=flat-square" alt="downloads">
-</p>
+🔌 为 AI Desktop Assistant 编写自定义插件，无需修改主程序即可扩展 AI 工具能力
 
 </div>
 
-一个 AI 驱动的桌面助手，Web 界面，支持本地 Ollama 与任意 OpenAI 兼容云端 API。AI 会先思考并给出执行计划，经你确认后才会动手操作。
+> 本分支（`plugin-dev`）专门存放**插件源码与开发文档**。主程序代码请见 [main 分支](https://github.com/plki/ai/tree/main)。
 
-> **v2.0.0**：全量重写为 TypeScript（Express + React），单进程单端口（7860）同时提供 API 与网页界面，移除 Python 依赖。旧版 Python 实现见 git 历史。
+## 分支内容
 
-## 功能特性
-
-- **AI 对话（双引擎）** — 本地 Ollama + 任意 OpenAI 兼容云端 API（DeepSeek / 通义 / Moonshot / OpenAI 等）
-- **思考→确认→执行** — AI 提出计划先展示，确认后才真正执行工具，安全可控
-- **30+ 内置工具** — 文件管理（读写/移动/复制/删除(回收站)/替换/内容搜索）、网页抓取/搜索/下载、系统信息、磁盘/进程、备份、定时任务、模型管理、hash / base64 / UUID / JSON / URL 等实用工具
-- **插件系统** — 放入 `plugins/*.mjs` 即可给 AI 增加新工具，支持热重载与启停管理
-- **API 中转** — 把上游大模型包装成 OpenAI 兼容接口，分发给多个子 Key（限流/配额/日志）
-- **备份恢复** — 目录压缩备份与恢复（含路径穿越防护）
-- **定时任务** — 分钟/小时间隔的后台调度器
-- **响应式界面** — 深色主题，桌面/平板/手机均可用；访问口令保护
-
-## 下载与安装
-
-### 一键安装程序（推荐）
-
-从 [Releases](https://github.com/plki/ai/releases/latest) 下载对应平台的安装脚本：
-
-- **Windows**：下载 [install.bat](https://github.com/plki/ai/releases/latest/download/install.bat)，双击运行
-- **macOS / Linux**：下载 [install.sh](https://github.com/plki/ai/releases/latest/download/install.sh)，然后执行 `bash install.sh`
-
-脚本会自动安装依赖、构建前端并创建桌面快捷方式。完整 SHA256 校验见 [SHA256SUMS.txt](https://github.com/plki/ai/releases/latest/download/SHA256SUMS.txt)。
-
-<details>
-<summary>或从源码安装</summary>
-
-### Windows
-
-下载仓库后双击 **`install.bat`** 一键安装：自动检测/安装 Node.js 18+ → 安装依赖 → 构建前端 → 创建桌面快捷方式。或：
-
-```bat
-git clone https://github.com/plki/ai.git
-cd ai
-install.bat
 ```
-
-### macOS / Linux
-
-```bash
-git clone https://github.com/plki/ai.git
-cd ai
-bash install.sh
+plugin-dev/
+├── README.md              # 本文件（分支说明）
+├── PLUGIN-DEV.md          # 插件开发指南（完整文档）
+├── assets/
+│   └── logo.png         # 项目图标
+└── plugins/              # 插件源码目录
+    ├── example.mjs         # 官方示例插件（最小可用模板）
+    ├── official-qr.mjs      # 官方插件：二维码生成器
+    └── official-password.mjs # 官方插件：密码生成器
 ```
-
-脚本会检测 Node.js 18+、安装依赖、构建前端，并在 Linux 创建应用菜单项 / 在 macOS 创建桌面快捷方式。也可以不下载安装脚本直接：
-
-```bash
-git clone https://github.com/plki/ai.git && cd ai
-npm ci
-npm run build
-npm start
-# 打开 http://localhost:7860
-```
-
-</details>
-
-### 一键启动
-
-- Windows：双击 `launcher.bat`（自动拉起 Ollama（如已安装）、启动服务并打开浏览器）
-- macOS / Linux：`bash launcher.sh`
 
 ## 快速开始
 
-1. 安装 Node.js 18+
-2. 安装依赖并构建：`npm ci && npm run build`
-3. 启动：`npm start`，浏览器打开 http://localhost:7860
-4. 启用 AI 对话（二选一）：
-   - **本地模型**：安装 [Ollama](https://ollama.com)，`ollama pull qwen2.5:1.5b`
-   - **云端 API**：网页「设置」填入 Base URL / API Key / 模型名（支持任意 OpenAI 兼容接口）
+1. 阅读 [**PLUGIN-DEV.md**](PLUGIN-DEV.md) — 完整开发指南（插件接口、参数定义、调试方法、最佳实践、FAQ）
+2. 参考 `plugins/` 下的三个示例：
+   - **example.mjs** — 最小可用模板，5 分钟上手
+   - **official-qr.mjs** — 二维码生成器（展示内联第三方库、中文/UTF-8 支持、ASCII 渲染）
+   - **official-password.mjs** — 密码生成器（展示多工具插件、参数校验、强度评估）
+3. 把你的插件文件放进 `plugins/` 目录，重启应用或点「插件 → 重新加载」即可生效
 
-不配置 AI 模型也可以使用文件管理、任务、备份等全部非 AI 功能。
-
-## 网页界面
-
-| 页面 | 说明 |
-|------|------|
-| AI 对话 | 流式输出、多会话、Markdown 渲染、工具执行前确认 |
-| 文件管理 | 浏览/搜索/整理目录，在线读写文本文件 |
-| 任务自动化 | 系统信息 / 磁盘 / 进程等内置任务，支持自定义命令任务 |
-| 网络工具 | 网页抓取、关键词搜索、文件下载、下载记录 |
-| 模型管理 | 本地模型列表、Ollama 拉取、HuggingFace 镜像推荐与下载 |
-| 备份恢复 | 目录打包备份与恢复 |
-| 定时任务 | 按分钟/小时间隔运行任务 |
-| API 中转 | 子 Key 分发 + 配额 + 调用日志 |
-| 插件 | 管理第三方 AI 工具插件 |
-| 设置 | AI 提供方、云端 API、访问口令、执行前确认开关 |
-
-完整使用说明见 [使用说明.md](使用说明.md)。
-
-## 插件系统
-
-在 `plugins/` 放入 `*.mjs` 文件即可扩展 AI 工具，无需改动主程序：
+## 最小插件示例
 
 ```js
+// plugins/my-plugin.mjs
 export default {
-  id: "my-plugin",
-  name: "我的插件",
-  version: "1.0.0",
-  tools: [{
-    name: "greet",              // AI 看到的名称：my-plugin_greet
-    description: "向某人打招呼",
-    parameters: { type: "object", properties: { who: { type: "string" } }, required: ["who"] },
-    async run(args, ctx) { return `你好，${args.who ?? "世界"}`; },
-  }],
+  id: "my-plugin",           // 唯一标识：小写字母、数字、下划线
+  name: "我的插件",          // 显示名称
+  version: "1.0.0",          // 版本号
+  description: "插件功能说明", // AI 根据这个决定何时调用
+  author: "你的名字",
+  tools: [
+    {
+      name: "hello",          // AI 看到的完整名称：my-plugin_hello
+      description: "向某人打招呼",
+      parameters: {
+        type: "object",
+        properties: { who: { type: "string", description: "对方名字" } },
+        required: ["who"],
+      },
+      async run(args, ctx) {
+        return `你好，${args.who ?? "世界"}`;
+      },
+    },
+  ],
 };
 ```
 
-详见「使用说明.md → 插件系统」。示例插件见 `plugins/example.mjs`。
+## 插件能做什么
 
-## 开发
+- **扩展 AI 工具** — 让 AI 在对话中调用你写的函数（文件处理、网络请求、数据转换……）
+- **单文件自包含** — 一个 `.mjs` 文件即可，不依赖外部 npm 包（需要库时内联进文件）
+- **热重载** — 「插件」页点「重新加载」即可，无需重启应用
+- **工具测试台** — 不经过 AI 对话，直接填参数测试工具
 
-```bash
-npm run dev          # 构建后启动服务器
-npm run dev:server   # 仅后端（tsx watch，改动自动重启）
-npm run dev:web      # 仅前端（Vite 开发服务器，/api 代理到 7860）
-npm run typecheck    # 类型检查（server + web）
-npm run build        # 构建前端到 dist/
-npm start            # 生产模式（Express 托管 dist + API）
-```
+## 贡献插件
 
-## 项目结构
+1. Fork 本仓库
+2. 在 `plugins/` 下添加你的插件文件
+3. 提交 Pull Request 到 **`plugin-dev` 分支**，说明：
+   - 插件用途和触发场景
+   - 测试结果（截图或日志）
 
-```
-├── server/                # 后端（Express + tsx）
-│   ├── index.ts           #   入口：静态托管 + API 路由 + 优雅退出
-│   ├── routes.ts          #   REST API（含 /v1/chat/completions 中转端点）
-│   ├── plugins.ts         #   插件加载/启停
-│   ├── ai/                #   AI 引擎（工具定义、Function Calling、Ollama/OpenAI 双 provider）
-│   ├── chat/              #   SSE 会话管理
-│   └── services/          #   文件/任务/网页/模型/备份/定时/中转 等业务逻辑
-├── web/                   # 前端（React + Vite）
-│   └── src/components/    #   10 个页面组件（对话/文件/任务/…/插件）
-├── plugins/               # 插件目录（example.mjs 示例）
-├── config/                # 配置文件（config.json / tasks.json / schedule.json）
-├── install.sh / install.bat   # 一键安装（Linux/macOS / Windows）
-└── launcher.sh / launcher.bat # 一键启动
-```
+### 贡献要求
 
-## 常见问题
+- ✅ 单文件自包含（`.mjs`，不依赖 node_modules）
+- ✅ 经过充分测试（用「插件 → 工具测试台」验证）
+- ✅ 参数有校验（AI 可能传错类型或缺字段）
+- ✅ 危险操作设 `confirm: true`（删除、写入、命令执行等）
+- ❌ 不要引入外部 npm 依赖
+- ❌ 不要访问 `ctx.root` 以外的敏感路径
 
-- **"未配置 AI 模型"**：在「设置」中配置云端 API，或安装并启动 [Ollama](https://ollama.com/download) 后 `ollama pull qwen2.5:1.5b`。
-- **云端 API 认证失败**：检查 API Key、余额，以及 Base URL 是否带 `/v1`（如 `https://api.deepseek.com/v1`）。
-- **端口 7860 被占用**：修改 `config/config.json` 的 `web.port` 后重启。
-- **插件不生效**：「插件」页点「重新加载」，错误详情会显示在插件卡片上。
+## 相关资源
 
-完整 FAQ 见 [使用说明.md](使用说明.md)。
+- [完整开发文档 → PLUGIN-DEV.md](PLUGIN-DEV.md)
+- [主仓库（main 分支）](https://github.com/plki/ai)
+- [官方网站](https://desktopassistant.ccwu.cc)
+- [最新 Release](https://github.com/plki/ai/releases/latest)
 
-## 许可证与免责声明
+## 许可证
 
-- 本项目基于 [MIT License](LICENSE) 开源，**仅供学习与技术研究使用，不得用于任何商业用途**。
-- AI 生成内容仅供参考，使用者需自行承担使用风险与合规责任。
-- 完整免责声明见 [DISCLAIMER.md](DISCLAIMER.md)。
+MIT License — 详见主仓库 [LICENSE](LICENSE)。
