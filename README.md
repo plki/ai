@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="智能桌面助手" width="96" height="96" />
-
 # 智能桌面助手 (AI Desktop Assistant)
 
 🌐 [官方网站](https://desktopassistant.ccwu.cc)
@@ -22,17 +20,6 @@
 一个 AI 驱动的桌面助手，Web 界面，支持本地 Ollama 与任意 OpenAI 兼容云端 API。AI 会先思考并给出执行计划，经你确认后才会动手操作。
 
 > **v2.0.0**：全量重写为 TypeScript（Express + React），单进程单端口（7860）同时提供 API 与网页界面，移除 Python 依赖。旧版 Python 实现见 git 历史。
-
-## 界面预览
-
-<p align="center">
-  <img src="assets/preview_desktop.png" alt="桌面端界面" width="800">
-  <br><sub>桌面端 · 深色主题</sub>
-</p>
-<p align="center">
-  <img src="assets/preview_mobile.png" alt="移动端界面" width="320">
-  <br><sub>移动端 · 响应式适配</sub>
-</p>
 
 ## 功能特性
 
