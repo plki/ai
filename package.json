@@ -1,6 +1,6 @@
 {
   "name": "ai-desktop-assistant",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "description": "AI Desktop Assistant - TypeScript 重写版，纯 Web UI + AI 工具调用",
