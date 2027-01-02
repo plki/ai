@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2027-01-02
+
+### Fixed
+
+- **QR 插件重写**：弃用手写 QR 编码（矩阵错位、无法扫描），改用成熟的 qrcode-generator 库内联实现，支持中文/UTF-8，含静区。
+- **磁盘用量负数**：修正 wmic CSV 列序解析（FreeSpace/Size 读反导致 used 为负）。
+- **网页搜索 URL**：修复 SEARCH_BASE 拼接缺 "://" 导致的非法 URL。
+- **模型页按钮语义**：云端模型"拉取"改为"使用"（切换当前模型），本地模型保留"拉取"。
+
+### Added
+
+- **官方插件**：二维码生成器（official-qr）、密码生成器（official-password）。
+- **插件开发文档**：PLUGIN-DEV.md（plugin-dev 分支）。
+- **设置页增强**：云端模型列表拉取+点击选择、常用服务商快捷填入、自定义端点提示。
+
 ## [2.1.0] - 2027-01-02
 
 ### Added
