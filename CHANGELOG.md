@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2027-01-02
+
+### Added
+
+- **便携版发布**：内置 Node.js 运行时，解压双击 AI助手.exe 即用，无需安装器和系统环境。
+- **图标启动器**：AI助手.exe 带程序图标，自动启动服务并打开浏览器，托盘图标管理。
+- **服务器单文件打包**：esbuild 将 TypeScript 服务器打包为 server.cjs，脱离 tsx 运行。
+
+### Changed
+
+- **版本统一**：package.json、config/config.json、pyproject.toml 统一为 2.1.0。
+
 ## [2.0.1] - 2027-01-01
 
 ### Fixed
